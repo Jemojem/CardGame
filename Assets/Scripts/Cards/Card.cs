@@ -9,9 +9,10 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     public bool Played;
 
     public bool BelongToPlayer;
+    public bool IsAttached;
 
     private bool infoIsVisible;
-
+    
     public bool InfoIsVisible
     {
         get => infoIsVisible;
@@ -45,8 +46,15 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     {
         transform.parent.SetParent(place, false);
         transform.parent.localPosition = Vector3.zero;
+        transform.position = transform.parent.position;
 
         OnPlace.Invoke();
+    }
+
+    public void SetParent(Transform place)
+    {
+        transform.parent.SetParent(place, false);
+        transform.parent.localPosition = Vector3.zero;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -57,9 +65,11 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 
             cardsManager.SelectedCard = gameObject;
 
+            InfoIsVisible = true;
             IsDragging = true;
 
-            //cardsManager.GetComponent<AudioSource>().Play();
+            if (!IsAttached)
+                cardsManager.AttachCard(this);
         }
     }
 
@@ -81,42 +91,64 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         OnPlace.Invoke();
         if (cardsManager.HoveringMenu != null && CanBePlaced)
         {
-            if (cardsManager.HoveringMenu.name.Contains("Table"))
+            if (cardsManager.HoveringMenu == transform.parent.parent.gameObject)
             {
-                var tableManager = cardsManager.HoveringMenu.GetComponent<TableManager>();
-                if (!tableManager.TryPlaceCard(this))
-                {
-                    ReturnBack();
-                }
-                else
-                {
-                    CanDrag = false;
-                    Played = true;
-                    OnPlayed.Invoke();
-                    cardsManager.SelectedCard = null;
-
-                    transform.parent.position = cardsManager.HoveringMenu.transform.position;
-                    transform.parent.SetParent(cardsManager.HoveringMenu.transform);
-                    transform.parent.SetSiblingIndex(cardsManager.HoveringMenu.transform.childCount);
-
-                    transform.position = transform.parent.position;
-
-                    cardsManager.cardsLayoutGroup.Cards.Remove(gameObject);
-                }
+                ReturnBack();
             }
             else
             {
-                ReturnBack();
+                if (cardsManager.HoveringMenu.name.Contains("Table"))
+                {
+                    var tableManager = cardsManager.HoveringMenu.GetComponent<TableManager>();
+                    if (!tableManager.TryPlaceCard(this))
+                    {
+                        if (transform.parent.gameObject != cardsManager.cardsLayoutGroup.gameObject)
+                        {
+                            CanDrag = true;
+                            cardsManager.SelectedCard = null;
+
+                            cardsManager.AddCard(this);
+                        }
+
+                        ReturnBack();
+                    }
+                    else
+                    {
+                        CanDrag = false;
+                        Played = true;
+                        OnPlayed.Invoke();
+                        cardsManager.SelectedCard = null;
+
+                        cardsManager.cardsLayoutGroup.Cards.Remove(gameObject);
+                    }
+                }
+                else if (cardsManager.HoveringMenu.name.Contains("Player") || transform.parent.gameObject != cardsManager.cardsLayoutGroup.gameObject)
+                {
+                    CanDrag = true;
+                    cardsManager.SelectedCard = null;
+
+                    cardsManager.AddCard(this);
+                }
+                else
+                {
+                    ReturnBack();
+                }
             }
         }
         else
         {
+            if(transform.parent.gameObject != cardsManager.cardsLayoutGroup.gameObject)
+            {
+                CanDrag = true;
+                cardsManager.SelectedCard = null;
+
+                cardsManager.AddCard(this);
+            }
+
             ReturnBack();
         }
 
-        //cardsManager.GetComponent<AudioSource>().Play();
-
-        IsDragging = true;
+        IsDragging = false;
     }
 
     private void ReturnBack()

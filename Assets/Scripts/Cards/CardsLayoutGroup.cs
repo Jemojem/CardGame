@@ -24,7 +24,12 @@ public class CardsLayoutGroup : MonoBehaviour
             return;
 
         if(cardsManager.SelectedCard)
+        {
             SelectedCard = cardsManager.SelectedCard;
+
+            if(!Cards.Contains(SelectedCard))
+                SelectedCard = null;
+        }
         else
             SelectedCard = null;
 

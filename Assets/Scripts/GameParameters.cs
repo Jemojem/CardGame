@@ -1,4 +1,4 @@
 public static class GameParameters
 {
-    public const int START_CARDS_AMOUNT = 6;
+    public const int START_CARDS_AMOUNT = 3;
 }

@@ -4,31 +4,18 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SuitSprites", menuName = "Scriptable Objects/SuitSprites")]
 public class SuitSprites : ScriptableObject
 {
-    //public List<Binding> bindings;
-
-    //public Sprite GetSuitSprite(CardData.Suit suit)
-    //{
-    //    return bindings.Find(binding => binding.suit == suit).sprite;
-    //}
-
-    //[System.Serializable]
-    //public struct Binding
-    //{
-    //    public CardData.Suit suit;
-    //    public Sprite sprite;
-    //}
-
     public List<Binding> bindings;
 
-    public Color GetSuitColor(CardData.Suit suit)
+    public Sprite GetSprite(CardData.Suit suit, CardData.Value value)
     {
-        return bindings.Find(binding => binding.suit == suit).color;
+        return bindings.Find(binding => binding.suit == suit && binding.value == value).sprite;
     }
 
     [System.Serializable]
     public struct Binding
     {
         public CardData.Suit suit;
-        public Color color;
+        public CardData.Value value;
+        public Sprite sprite;
     }
 }

@@ -5,12 +5,13 @@ public class Player : MonoBehaviour
 {
     public CardsManager cardsManager;
     public TableManager tableManager;
+    public Dequeue dequeue;
 
     private bool turnIsOver = false;
 
     private void Awake()
     {
-        tableManager.AddNewPlayer(WaitForPlayerMove);
+        tableManager.AddNewPlayer(WaitForPlayerMove, "Player");
         cardsManager.OnCardPlayed.AddListener(OnCardPlayed);
 
         Events.OnStartGame += OnStartGame;
@@ -26,12 +27,22 @@ public class Player : MonoBehaviour
         cardsManager.CardsCanBePlaced = true;
         turnIsOver = false;
 
-        yield return new WaitUntil(TurnIsOver);
-
-        if (cardsManager.CardsAmount == 0)
+        bool needNewCard = true;
+        foreach (var card in cardsManager.Cards)
         {
-            Events.OnEndGame?.Invoke("Player");
+            if (tableManager.CheckCardCanBePlaced(card.data))
+            {
+                needNewCard = false;
+                break;
+            }
         }
+
+        if (needNewCard)
+        {
+            dequeue.PrepareFreeCard();
+        }
+
+        yield return new WaitUntil(TurnIsOver);
 
         cardsManager.CardsCanBePlaced = false;
     }
@@ -46,14 +57,6 @@ public class Player : MonoBehaviour
         cardsManager.TakeCard();
     }
 
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            SkipTurn();
-        }
-    }
-
     private void OnCardPlayed()
     {
         turnIsOver = true;
@@ -62,5 +65,13 @@ public class Player : MonoBehaviour
     private bool TurnIsOver()
     {
         return turnIsOver;
+    }
+
+    private void Update()
+    {
+        if(Input.GetKeyDown(KeyCode.Space))
+        {
+            turnIsOver = true;
+        }
     }
 }

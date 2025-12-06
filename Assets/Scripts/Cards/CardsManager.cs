@@ -7,6 +7,7 @@ public class CardsManager : MonoBehaviour
 {
     public GameObject SelectedCard;
     public GameObject HoveringMenu;
+    public Score Score;
 
     public CardsLayoutGroup cardsLayoutGroup;
     public TableManager tableManager;
@@ -30,7 +31,7 @@ public class CardsManager : MonoBehaviour
     }
 
     public int CardsAmount => cards.Count;
-
+    public List<Card> Cards => cards;
     private readonly List<Card> cards = new List<Card>(GameParameters.START_CARDS_AMOUNT);
 
     private void Awake()
@@ -65,8 +66,6 @@ public class CardsManager : MonoBehaviour
 
     private IEnumerator TakeCardRoutine()
     {
-        yield return dequeue.PrepareCard();
-
         var newCard = dequeue.TakeFreeCard();
 
         if (newCard != null)
@@ -74,6 +73,32 @@ public class CardsManager : MonoBehaviour
             newCard.SetPlace(cardsLayoutGroup.transform);
             newCard.OnPlayed.AddListener(OnCardPlayed.Invoke);
             newCard.OnPlayed.AddListener(() => cards.Remove(newCard));
+            newCard.OnPlayed.AddListener(() => Score.AddPlayerScore(newCard.data.GetScore()));
+            newCard.IsAttached = true;
+            cardsLayoutGroup.Cards.Add(newCard.gameObject);
+
+            cards.Add(newCard);
+        }
+
+        yield return null;
+    }
+
+    public void AttachCard(Card card)
+    {
+        card.OnPlayed.AddListener(OnCardPlayed.Invoke);
+        card.OnPlayed.AddListener(() => cards.Remove(card));
+        card.OnPlayed.AddListener(() => Score.AddPlayerScore(card.data.GetScore()));
+
+        card.IsAttached = true;
+        dequeue.FreeCardIsTaken();
+    }
+
+    public void AddCard(Card newCard)
+    {
+        if (newCard != null && !cards.Contains(newCard))
+        {
+            newCard.SetPlace(cardsLayoutGroup.transform);
+
             cardsLayoutGroup.Cards.Add(newCard.gameObject);
 
             cards.Add(newCard);

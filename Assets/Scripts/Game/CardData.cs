@@ -10,6 +10,21 @@ public class CardData
         this.suit = suit;
     }
 
+    public int GetScore()
+    {
+        switch(value)
+        {
+            case Value.J:
+                return 2;
+            case Value.Q:
+                return 1;
+            case Value.K:
+                return 2;
+        }
+
+        return 0;
+    }
+
     public override string ToString()
     {
         return $"Value: {value}, Suit: {suit}";
@@ -25,14 +40,8 @@ public class CardData
 
     public enum Value
     {
-        One = 1,
-        Two = 2,
-        Three = 3,
-        //Four = 4,
-        //Five = 5,
-        //Six = 6,
-        //Seven = 7,
-        //Eight = 8,
-        //Nine = 9
+        J = 1,
+        Q = 2,
+        K = 3,
     }
 }

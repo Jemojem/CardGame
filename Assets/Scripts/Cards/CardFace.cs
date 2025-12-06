@@ -14,6 +14,7 @@ public class CardFace : MonoBehaviour
     Vector3 movement;
     Vector3 scale;
     Vector3 grabScaleVector;
+    Vector3 defaultScaleVector;
 
     private float randomRot;
 
@@ -21,7 +22,7 @@ public class CardFace : MonoBehaviour
     {
         randomRot = Random.Range(-rotationAmount, rotationAmount);
         grabScaleVector = Vector3.one * grabScale;
-        scale = Vector3.one;
+        defaultScaleVector = scale = transform.localScale;
     }
 
     public void Grab()
@@ -32,7 +33,7 @@ public class CardFace : MonoBehaviour
 
     public void Place()
     {
-        scale = Vector3.one;
+        scale = defaultScaleVector;
         transform.SetAsLastSibling();
     }
 

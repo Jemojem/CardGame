@@ -6,15 +6,20 @@ using UnityEngine;
 
 public class TableManager : MonoBehaviour
 {
+    public Draw draw;
+    public TurnView turnView;
+    public Dequeue dequeue;
+
     private readonly Stack<Card> cards = new Stack<Card>();
     private readonly TurnManager turnManager = new TurnManager();
-
     private Coroutine turnsSwitchingCoroutine;
 
     private void Awake()
     {
         Events.OnEndGame += StopTurnsSwitching;
         Events.OnRestartGame += StartGame;
+
+        turnManager.OnTurnChanged += turnView.OnTurnChange;
     }
 
     private void Start()
@@ -24,10 +29,11 @@ public class TableManager : MonoBehaviour
 
     public bool CheckCardCanBePlaced(CardData card)
     {
-        if(cards.Count == 0) return true;
+        if (cards.Count == 0)
+            return card.value == CardData.Value.J;
 
         CardData lastCard = cards.Peek().data;
-        return lastCard.suit == card.suit || lastCard.value == card.value;
+        return lastCard.suit == card.suit && ((int)lastCard.value + 1) == (int)card.value;
     }
 
     public bool TryPlaceCard(Card card)
@@ -36,7 +42,13 @@ public class TableManager : MonoBehaviour
         {
             cards.Push(card);
             card.InfoIsVisible = true;
+            card.SetPlace(transform);
 
+            if(card.data.value == CardData.Value.K)
+            {
+                draw.ReturnCardsAsync(cards.ToList());
+                cards.Clear();
+            }
             return true;
         }
         else
@@ -45,19 +57,16 @@ public class TableManager : MonoBehaviour
         }
     }
 
-    public void AddNewPlayer(Func<IEnumerator> onTurn)
+    public void AddNewPlayer(Func<IEnumerator> onTurn, string name)
     {
-        turnManager.AddNewPlayer(onTurn);
+        turnManager.AddNewPlayer(onTurn, name);
     }
 
     public List<Card> ReturnUnusedCards()
     {
-        var firstCard = cards.Pop();
-
         var list = cards.ToList();
 
         cards.Clear();
-        cards.Push(firstCard);
 
         return list;
     }
@@ -72,9 +81,13 @@ public class TableManager : MonoBehaviour
     {
         yield return new WaitForSeconds(0.5f);
         
+        TryPlaceCard(dequeue.TakeJack());
+
+        yield return new WaitForSeconds(1f);
+
         Events.OnStartGame?.Invoke();
 
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(1f);
 
         turnsSwitchingCoroutine = StartCoroutine(turnManager.Start());
     }
